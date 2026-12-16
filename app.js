@@ -77,3 +77,4 @@ document.getElementById("loginBtn").addEventListener("click", loginWithPi);
 document.getElementById("payBtn").addEventListener("click", payWithPi);
 renderProducts();
 renderCart();
+window.login = loginWithPi;
