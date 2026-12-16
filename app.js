@@ -1,3 +1,4 @@
+Pi.init({ version: "2.0", sandbox: true });
 const products = [
   { id: 1, name: "تاج ملكي ذهبي", desc: "تاج فاخر للمجتمع الملكي", price: 1.5, img: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400" },
   { id: 2, name: "ساعة ملكية", desc: "ساعة أنيقة وفخمة", price: 2.2, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400" },
