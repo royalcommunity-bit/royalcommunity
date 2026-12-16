@@ -10,7 +10,7 @@ const products = [
 let cart = [];
 let piUser = null;
 
-if (window.Pi) { Pi.init({ version: "2.0", sandbox: false }); }
+if (window.Pi) { Pi.init({ version: "2.0", sandbox: true }); }
 
 function renderProducts() {
   const box = document.getElementById("products");
