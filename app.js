@@ -1,84 +1,117 @@
-if (window.Pi) {
-  Pi.init({ version: "2.0", sandbox: true });
-}
+// Royal Community - App كامل
+Pi.init({ version: "2.0", sandbox: false });
 
 const products = [
-  { id: 1, name: "تاج ملكي ذهبي", desc: "تاج فاخر للمجتمع الملكي", price: 1.5, img: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400" },
-  { id: 2, name: "ساعة ملكية", desc: "ساعة أنيقة وفخمة", price: 2.2, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400" },
-  { id: 3, name: "عطر ملكي", desc: "عطر شرقي فاخر", price: 0.8, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=400" },
-  { id: 4, name: "نظارة شمسية", desc: "نظارة ملكية سوداء", price: 0.5, img: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400" },
-  { id: 5, name: "حقيبة جلد", desc: "حقيبة جلد طبيعي", price: 1.2, img: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400" },
-  { id: 6, name: "خاتم ذهبي", desc: "خاتم ملكي فاخر", price: 0.9, img: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400" }
+  {id:1, name:"الاشتراك البرونزي", price:1, desc:"دخول المجتمع + محتوى أسبوعي"},
+  {id:2, name:"الاشتراك الفضي", price:3, desc:"كل البرونزي + جروب خاص + دعم"},
+  {id:3, name:"الاشتراك الذهبي", price:10, desc:"كل الفضي + مكالمة خاصة + أولوية"},
+  {id:4, name:"باقة VIP الملكية", price:25, desc:"كل الذهبي + محتوى حصري VIP"},
+  {id:5, name:"استشارة خاصة", price:5, desc:"استشارة 30 دقيقة خاصة"},
+  {id:6, name:"كورس كامل", price:15, desc:"كورس شامل + شهادة"},
 ];
 
 let cart = [];
-let piUser = null;
+let currentUser = null;
 
-function renderProducts() {
-  const box = document.getElementById("products");
-  if (!box) return;
-  box.innerHTML = products.map(p => `
-    <div class="product">
-      <img src="${p.img}" alt="${p.name}">
+function renderProducts(){
+  const grid = document.getElementById('productsGrid');
+  if(!grid) return;
+  grid.innerHTML = products.map(p => `
+    <div class="product-card">
       <h3>${p.name}</h3>
       <p>${p.desc}</p>
-      <span class="price">${p.price} Pi</span>
+      <div class="price">${p.price} Pi</div>
       <button onclick="addToCart(${p.id})">أضف للسلة</button>
     </div>
-  `).join("");
+  `).join('');
 }
 
-function addToCart(id) {
+function addToCart(id){
   const p = products.find(x => x.id === id);
   cart.push(p);
-  renderCart();
+  updateCart();
+  alert('تمت الإضافة للسلة: ' + p.name);
 }
 
-function renderCart() {
-  const box = document.getElementById("cartItems");
-  const totalEl = document.getElementById("total");
-  if (cart.length === 0) { box.innerHTML = "السلة فارغة"; totalEl.textContent = "0"; return; }
-  box.innerHTML = cart.map(p => `<p>${p.name} - ${p.price} Pi</p>`).join("");
-  const total = cart.reduce((s, p) => s + p.price, 0);
-  totalEl.textContent = total.toFixed(2);
+function updateCart(){
+  const count = document.getElementById('cartCount');
+  if(count) count.textContent = cart.length;
+  const items = document.getElementById('cartItems');
+  const totalEl = document.getElementById('cartTotal');
+  if(items){
+    items.innerHTML = cart.length === 0 ? '<p>السلة فارغة</p>' : cart.map((p,i)=>`
+      <div>${p.name} - ${p.price} Pi <button onclick="removeFromCart(${i})">حذف</button></div>
+    `).join('');
+  }
+  if(totalEl) totalEl.textContent = cart.reduce((s,p)=>s+p.price,0) + ' Pi';
 }
 
-function onIncompletePaymentFound(payment) {
-  console.log("Incomplete payment", payment);
+function removeFromCart(i){
+  cart.splice(i,1);
+  updateCart();
 }
 
-async function loginWithPi() {
-  alert("الزر اشتغل");
-  try {
-    if (!window.Pi) { alert("افتحي من متصفح Pi Browser"); return; }
-    const scopes = ["username", "payments"];
-    const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
-    piUser = auth.user;
-    document.getElementById("userInfo").textContent = "أهلا " + piUser.username;
-    alert("تم الدخول: " + piUser.username);
-  } catch (e) { alert("فشل الدخول: " + e.message); }
+function openCart(){
+  const m = document.getElementById('cartModal');
+  if(m) m.style.display = 'block';
+}
+function closeCart(){
+  const m = document.getElementById('cartModal');
+  if(m) m.style.display = 'none';
 }
 
-async function payWithPi() {
-  if (cart.length === 0) { alert("السلة فارغة"); return; }
-  if (!piUser) { alert("سجلي دخول بـ Pi أولا"); return; }
-  const total = cart.reduce((s, p) => s + p.price, 0);
-  try {
-    await window.Pi.createPayment({
+// ===== تسجيل الدخول - هاد يلي كان ناقص =====
+async function loginWithPi(){
+  try{
+    const btn = document.getElementById('loginBtn');
+    if(btn) btn.textContent = 'جاري تسجيل الدخول...';
+    
+    const auth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    currentUser = auth.user;
+    
+    const status = document.getElementById('loginStatus');
+    if(status) status.textContent = 'أهلاً ' + currentUser.username + ' ✅';
+    if(btn) btn.textContent = 'مسجل دخول: ' + currentUser.username;
+    
+    alert('أهلاً ' + currentUser.username);
+  }catch(e){
+    console.log(e);
+    alert('لم يتم تسجيل الدخول، حاول مرة ثانية');
+    const btn = document.getElementById('loginBtn');
+    if(btn) btn.textContent = 'تسجيل دخول بـ Pi';
+  }
+}
+
+function onIncompletePaymentFound(payment){
+  console.log('دفع غير مكتمل', payment);
+}
+
+// ===== الدفع =====
+async function checkout(){
+  if(cart.length === 0){ alert('السلة فارغة'); return; }
+  if(!currentUser){ alert('سجل دخول أولاً'); await loginWithPi(); if(!currentUser) return; }
+  
+  const total = cart.reduce((s,p)=>s+p.price,0);
+  try{
+    const payment = await Pi.createPayment({
       amount: total,
-      memo: "Royal Community Order",
-      metadata: { order: Date.now() }
+      memo: 'Royal Community - طلب جديد',
+      metadata: { items: cart.map(p=>p.name) }
     }, {
-      onReadyForServerApproval: (paymentId) => console.log(paymentId),
-      onReadyForServerCompletion: (paymentId, txid) => console.log(paymentId, txid),
-      onCancel: () => alert("تم إلغاء الدفع"),
-      onError: (e) => alert("خطأ: " + e.message)
+      onReadyForServerApproval: (paymentId) => { console.log('بانتظار الموافقة', paymentId); },
+      onReadyForServerCompletion: (paymentId, txid) => { console.log('تم الدفع', paymentId, txid); alert('تم الدفع بنجاح ✅'); cart=[]; updateCart(); closeCart(); },
+      onCancel: (paymentId) => { alert('تم إلغاء الدفع'); },
+      onError: (error, payment) => { alert('خطأ بالدفع'); }
     });
-  } catch (e) { alert("خطأ بالدفع: " + e.message); }
+  }catch(e){ console.log(e); alert('خطأ بالدفع'); }
 }
 
-document.getElementById("loginBtn").addEventListener("click", loginWithPi);
-document.getElementById("payBtn").addEventListener("click", payWithPi);
-renderProducts();
-renderCart();
-window.login = loginWithPi;
+// ربط الأزرار لما تفتح الصفحة
+document.addEventListener('DOMContentLoaded', () => {
+  renderProducts();
+  updateCart();
+  const loginBtn = document.getElementById('loginBtn');
+  if(loginBtn) loginBtn.addEventListener('click', loginWithPi);
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  if(checkoutBtn) checkoutBtn.addEventListener('click', checkout);
+});
