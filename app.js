@@ -1,4 +1,7 @@
-Pi.init({ version: "2.0", sandbox: true });
+if (window.Pi) {
+  Pi.init({ version: "2.0", sandbox: true });
+}
+
 const products = [
   { id: 1, name: "تاج ملكي ذهبي", desc: "تاج فاخر للمجتمع الملكي", price: 1.5, img: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400" },
   { id: 2, name: "ساعة ملكية", desc: "ساعة أنيقة وفخمة", price: 2.2, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400" },
@@ -10,8 +13,6 @@ const products = [
 
 let cart = [];
 let piUser = null;
-
-if (window.Pi) { Pi.init({ version: "2.0", sandbox: true }); }
 
 function renderProducts() {
   const box = document.getElementById("products");
@@ -42,18 +43,20 @@ function renderCart() {
   totalEl.textContent = total.toFixed(2);
 }
 
+function onIncompletePaymentFound(payment) {
+  console.log("Incomplete payment", payment);
+}
+
 async function loginWithPi() {
+  alert("الزر اشتغل");
   try {
     if (!window.Pi) { alert("افتحي من متصفح Pi Browser"); return; }
     const scopes = ["username", "payments"];
-    const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+    const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
     piUser = auth.user;
     document.getElementById("userInfo").textContent = "أهلا " + piUser.username;
+    alert("تم الدخول: " + piUser.username);
   } catch (e) { alert("فشل الدخول: " + e.message); }
-}
-
-function onIncompletePaymentFound(payment) {
-  console.log("Incomplete payment", payment);
 }
 
 async function payWithPi() {
@@ -61,7 +64,7 @@ async function payWithPi() {
   if (!piUser) { alert("سجلي دخول بـ Pi أولا"); return; }
   const total = cart.reduce((s, p) => s + p.price, 0);
   try {
-    await Pi.createPayment({
+    await window.Pi.createPayment({
       amount: total,
       memo: "Royal Community Order",
       metadata: { order: Date.now() }
