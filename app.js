@@ -1,5 +1,5 @@
 // Royal Community - App كامل
-Pi.init({ version: "2.0", sandbox: false });
+Pi.init({ version: "2.0", sandbox: true });
 
 const products = [
   {id:1, name:"الاشتراك البرونزي", price:1, desc:"دخول المجتمع + محتوى أسبوعي"},
